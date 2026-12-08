@@ -21,18 +21,22 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-      - name: Install dependencies
+      - name: Install dependencies and register Jupyter kernel
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt nbconvert
+          pip install -r requirements.txt nbconvert ipykernel
+          python -m ipykernel install --user --name python3 --display-name "Python 3"
       - name: Execute every notebook
         working-directory: notebooks
+        env:
+          MPLBACKEND: Agg
         run: |
           set -e
           mkdir -p /tmp/executed-notebooks
           for notebook in *.ipynb; do
             echo "Executing $notebook"
             jupyter nbconvert --to notebook --execute "$notebook" \
+              --ExecutePreprocessor.timeout=600 \
               --output "$notebook" \
               --output-dir /tmp/executed-notebooks
           done
