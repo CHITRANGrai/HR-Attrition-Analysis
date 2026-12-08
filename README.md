@@ -1,26 +1,24 @@
-# HR Attrition Analysis
+# HR Attrition Analytics
 
-A people-analytics project exploring workforce composition, employee turnover, satisfaction, tenure, overtime, and department-level attrition using synthetic data.
+Portfolio analysis of workforce using Python, SQL and Power BI.
 
-## Stack
-Python, pandas, NumPy, Matplotlib, scikit-learn, SQL.
+## Deliverables
+- Jupyter notebook for synthetic data generation, cleaning, KPI analysis and visualization
+- SQL query examples in sql/
+- Power BI dashboard specification in powerbi/dashboard_spec.md
+- Business recommendations and validation checklist in docs/
 
-## Run
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python src/analysis.py
-```
+## KPIs
+headcount, attrition rate, tenure cohorts and satisfaction
 
-## Outputs
-Synthetic employee data, department attrition summary, a chart, and a baseline classification report in `outputs/`.
+## Run locally
+Install dependencies with pip install -r requirements.txt, launch Jupyter Lab, and run notebooks/01_analysis.ipynb. The notebook exports data/processed/analysis_dataset.csv.
 
-## Questions explored
-- What is the overall attrition rate?
-- Which departments have higher turnover?
-- How are tenure, overtime, and satisfaction associated with attrition?
+## Data notice
+The notebook uses synthetic demonstration data only. Results are illustrative, not findings about a real organization or population. Validate all metrics before making decisions.
 
-## Responsible use
-All records are fictional. The model is an educational demonstration, not a validated HR decision tool. Never use this toy model to make employment decisions. CSV outputs can be connected to Power BI.
+## Power BI
+Follow the dashboard specification and create the native PBIX file in Power BI Desktop. PBIX binaries are not generated automatically by this repository.
+
+## Author
+Chitrang
