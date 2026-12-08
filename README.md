@@ -32,3 +32,22 @@ Follow `powerbi/domain_dashboard_spec.md`, reconcile measures against Python and
 
 ## Author
 Chitrang
+
+## Measured findings (synthetic dataset)
+
+The notebooks were executed successfully against the included synthetic dataset (650 employee records). Figures below are calculated from the committed CSV and are for portfolio demonstration only.
+
+- **Employees in sample:** 650.
+- **Employees marked as attrition:** 113.
+- **Overall attrition rate:** 17.4%.
+- **Highest department attrition rate:** Sales, 20.8% (27 of 130 employees).
+- **Technology attrition rate:** 17.6% (23 of 131 employees).
+- **Overtime group attrition rate:** 16.3% among employees marked as working overtime.
+
+**Interpretation:** Sales has the highest observed department rate in this sample. This is a descriptive signal for further investigation, not evidence that department or overtime causes attrition. Do not use the sample model to make decisions about individual employees.
+
+> Data is synthetic. No real employee records are included.
+
+## Power BI report status
+
+The report layout and DAX measures are specified in [powerbi/domain_dashboard_spec.md](powerbi/domain_dashboard_spec.md). A genuine Power BI Desktop report (.pbix) and screenshots have not yet been added.
