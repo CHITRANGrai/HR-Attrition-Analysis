@@ -1,24 +1,34 @@
-# HR Attrition Analytics
+# HR Analytics & Employee Attrition
 
-Portfolio analysis of workforce using Python, SQL and Power BI.
+Portfolio project using Python, SQL and Power BI.
 
-## Deliverables
-- Jupyter notebook for synthetic data generation, cleaning, KPI analysis and visualization
-- SQL query examples in sql/
-- Power BI dashboard specification in powerbi/dashboard_spec.md
-- Business recommendations and validation checklist in docs/
+## Files
+- `data/hr_employees.csv` — 650-row synthetic dataset
+- `notebooks/02_domain_analysis.ipynb` — domain-specific data quality checks, KPI analysis and visualizations
+- `sql/domain_analysis.sql` — domain-specific SQL examples
+- `powerbi/domain_dashboard_spec.md` — report pages and DAX measure suggestions
+- `docs/domain_recommendations.md` — business hypotheses and responsible-use notes
 
-## KPIs
-headcount, attrition rate, tenure cohorts and satisfaction
+## Key metrics
+Headcount, exits, attrition rate, tenure cohorts, satisfaction and overtime.
 
-## Run locally
-Install dependencies with pip install -r requirements.txt, launch Jupyter Lab, and run notebooks/01_analysis.ipynb. The notebook exports data/processed/analysis_dataset.csv.
+## Run the notebook
+From the repository root:
+```bash
+pip install -r requirements.txt
+cd notebooks
+jupyter lab
+```
+Open `02_domain_analysis.ipynb` and run all cells. The notebook reads the dataset from `../data/` and exports cleaned tables to `../data/processed/`.
 
 ## Data notice
-The notebook uses synthetic demonstration data only. Results are illustrative, not findings about a real organization or population. Validate all metrics before making decisions.
+Synthetic demonstration data only. It does not represent real people, customers, employees, transactions or patients. Results are illustrative and must not be presented as real-world findings.
+
+## Business interpretation
+Department and tenure differences are investigation signals, not performance verdicts. Review onboarding, role clarity and workload context. Do not use model scores to make individual employment decisions. Use aggregated, governed HR data and assess fairness.
 
 ## Power BI
-Follow the dashboard specification and create the native PBIX file in Power BI Desktop. PBIX binaries are not generated automatically by this repository.
+Follow `powerbi/domain_dashboard_spec.md`, reconcile measures against Python and SQL, and save a native PBIX file using Power BI Desktop. PBIX files are not generated automatically here.
 
 ## Author
 Chitrang
