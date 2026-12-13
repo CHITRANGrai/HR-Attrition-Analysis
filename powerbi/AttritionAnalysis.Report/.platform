@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "HR Attrition Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "04233c14-2f58-49d1-91a9-554483b7b688"
+  }
+}

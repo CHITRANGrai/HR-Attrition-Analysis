@@ -4,6 +4,8 @@ Portfolio project using Python, SQL and Power BI.
 
 **Live view:** https://hr-attrition-analysis-two.vercel.app
 
+**Power BI:** open `powerbi/AttritionAnalysis.pbip` in Power BI Desktop and press Refresh. The query reads `data/hr_employees.csv`. On another computer, set that file path under Transform data. Full file: 650 employees, 113 left, 17.4% attrition. Overtime is 52 of 320. These are group rates. Do not use a cell to decide about one person.
+
 ## Files
 - `data/hr_employees.csv` — 650-row synthetic dataset
 - `notebooks/02_domain_analysis.ipynb` — domain-specific data quality checks, KPI analysis and visualizations

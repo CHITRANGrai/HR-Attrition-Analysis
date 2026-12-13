@@ -1,0 +1,98 @@
+table Employees
+	lineageTag: 8dae1810-a141-4335-996e-60a09c450078
+
+	column employee_id
+		dataType: int64
+		lineageTag: a780c26c-a937-408c-ab56-9bb7ff9c06d1
+		formatString: "0"
+		summarizeBy: none
+		sourceColumn: employee_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 40c20dd7-3808-46ba-abfc-521427765a16
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_role
+		dataType: string
+		lineageTag: d264306b-eb5f-4ffc-976b-7a9f15958d69
+		summarizeBy: none
+		sourceColumn: job_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_years
+		dataType: int64
+		lineageTag: 2842223f-44f9-4407-b67c-910fea91defe
+		formatString: "0"
+		summarizeBy: average
+		sourceColumn: tenure_years
+
+		annotation SummarizationSetBy = Automatic
+
+	column monthly_income
+		dataType: int64
+		lineageTag: 6db35012-d3d3-4ada-b557-f2e352dc3899
+		formatString: "#,0"
+		summarizeBy: average
+		sourceColumn: monthly_income
+
+		annotation SummarizationSetBy = Automatic
+
+	column satisfaction
+		dataType: int64
+		lineageTag: 0a5a100e-1666-4615-a915-e044454c0a78
+		formatString: "0"
+		summarizeBy: average
+		sourceColumn: satisfaction
+
+		annotation SummarizationSetBy = Automatic
+
+	column overtime
+		dataType: string
+		lineageTag: 2634b646-68cc-4112-9fa1-7ba05d5c587e
+		summarizeBy: none
+		sourceColumn: overtime
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition
+		dataType: int64
+		lineageTag: e8113619-78df-4a29-872b-233778f6b936
+		formatString: "0"
+		summarizeBy: sum
+		sourceColumn: attrition
+
+		annotation SummarizationSetBy = Automatic
+
+	measure People = COUNTROWS ( Employees )
+		formatString: "#,0"
+		lineageTag: 53b87aff-12f9-40b6-bc34-414a00ccc3cd
+
+	measure Left = SUM ( Employees[attrition] )
+		formatString: "#,0"
+		lineageTag: faabc6f6-55f5-4a8c-9132-baf06607dce0
+
+	measure 'Attrition rate' = DIVIDE ( [Left], [People] )
+		formatString: "0.0%"
+		lineageTag: 0c535376-0839-43fe-a3cb-30dd5f36cd2a
+
+	measure 'Overtime share' = DIVIDE ( CALCULATE ( [People], Employees[overtime] = "Yes" ), [People] )
+		formatString: "0.0%"
+		lineageTag: e6336125-d9b9-4d65-a99c-f4f24a2a665c
+
+	partition Employees = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("C:\\Users\\angry\\Downloads\\HR-Attrition-Analysis\\data\\hr_employees.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"employee_id", Int64.Type}, {"department", type text}, {"job_role", type text}, {"tenure_years", Int64.Type}, {"monthly_income", Int64.Type}, {"satisfaction", Int64.Type}, {"overtime", type text}, {"attrition", Int64.Type}})
+			in
+			    Typed
+
