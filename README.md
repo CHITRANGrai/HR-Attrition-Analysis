@@ -30,6 +30,17 @@ Department and tenure differences are investigation signals, not performance ver
 ## Power BI
 Follow `powerbi/domain_dashboard_spec.md`, reconcile measures against Python and SQL, and save a native PBIX file using Power BI Desktop. PBIX files are not generated automatically here.
 
+## Fine-tune
+
+`lab/finetune.py` turns each employee row into a sentence and fine-tunes `prajjwal1/bert-tiny` from its pretrained weights. The test split matches the random-forest notebook (`random_state=42`, 25% held out). Training uses a leave-class weight of 2. Torch is listed in `requirements-train.txt`, not in `requirements.txt`.
+
+```bash
+pip install -r requirements-train.txt
+python lab/finetune.py
+```
+
+On the held-out 163 rows, always predicting stay scores 0.828 accuracy and 0.453 macro F1. The random forest scores 0.755 accuracy, 0.614 macro F1, and ROC-AUC 0.713. The fine-tune scores 0.810 accuracy and 0.599 macro F1. It does not beat the majority baseline on accuracy. The result is in `public/finetune.json`. It is for this synthetic set only. Do not use it for one person's employment decision.
+
 ## Author
 Chitrang
 
