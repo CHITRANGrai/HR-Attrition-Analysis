@@ -227,3 +227,5 @@ node_modules/
 *.local
 **/.pbi/
 
+.vercel
+.env*

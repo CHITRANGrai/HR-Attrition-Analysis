@@ -1,5 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { pct } from './csv.ts'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 export function points(current: number, base: number) {
   const delta = (current - base) * 100
@@ -22,141 +21,158 @@ export function inBin(value: number, edges: number[], index: number | null) {
   return index === last ? value >= start && value <= end : value >= start && value < end
 }
 
-export function Shell({
-  mark,
+export function bandLabel(edges: number[], index: number, asMoney = false) {
+  const fmt = (n: number) => (asMoney ? `$${Math.round(n).toLocaleString('en-US')}` : String(Math.round(n)))
+  return `${fmt(edges[index])}–${fmt(edges[index + 1])}`
+}
+
+export type BarItem = { id: string; label: string; value: number; hint: string }
+export type HeatCell = { row: string; col: string; text: string; title: string; level: number }
+export type TrendPoint = { id: string; label: string; value: number; hint: string }
+export type Tile = { id: string; label: string; value: string; hint: string }
+export type Col = { key: string; label: string }
+export type GridRow = { id: string; cells: Record<string, string>; detail: string }
+
+export function Page({
+  accent,
+  heat,
+  eyebrow,
   title,
   lede,
-  facts,
-  caution,
-  pinText,
+  notice,
+  github,
+  pills,
   onReset,
-  onPin,
-  pinLabel,
-  powerBi,
+  kpis,
+  reading,
   children,
 }: {
-  mark: string
+  accent: string
+  heat: string
+  eyebrow: string
   title: string
   lede: string
-  facts: string[]
-  caution: string
-  pinText: string | null
+  notice: string
+  github: string
+  pills: { label: string; clear: () => void }[]
   onReset: () => void
-  onPin: () => void
-  pinLabel: string
-  powerBi: string
+  kpis: { label: string; value: string; hint: string }[]
+  reading: string
   children: ReactNode
 }) {
   return (
-    <div className="app">
-      <aside className="side">
-        <p className="mark">{mark}</p>
-        <strong>{title}</strong>
-        <p>{lede}</p>
-        <ul>
-          {facts.map((fact) => <li key={fact}>{fact}</li>)}
-        </ul>
-        <p className="caution">{caution}</p>
-        {pinText && <p className="pin">{pinText}</p>}
-        <button className="solid" type="button" onClick={onPin}>{pinLabel}</button>
-        <button type="button" onClick={onReset}>Reset view</button>
-        <a className="powerbi" href={powerBi} target="_blank" rel="noreferrer">Power BI project</a>
-      </aside>
-      <div className="stage">{children}</div>
+    <div className="page" style={{ '--accent': accent, '--heat': heat } as CSSProperties}>
+      <header className="hero">
+        <div className="hero-top">
+          <p className="eyebrow">{eyebrow}</p>
+          <span className="live"><i /> Live</span>
+        </div>
+        <div className="hero-row">
+          <div>
+            <h1>{title}</h1>
+            <p className="lede">{lede}</p>
+          </div>
+          <button className="reset" type="button" onClick={onReset}>Reset view</button>
+        </div>
+        <p className="notice">{notice}</p>
+      </header>
+      <div className="pills">
+        {pills.length === 0 ? <p>Click a bar, a month, or a cell. Filters stack.</p> : pills.map((item) => (
+          <button key={item.label} type="button" onClick={item.clear}>{item.label} ×</button>
+        ))}
+      </div>
+      <section className="kpis">
+        {kpis.map((item) => (
+          <article key={item.label}>
+            <span>{item.label}</span>
+            <b>{item.value}</b>
+            <small>{item.hint}</small>
+          </article>
+        ))}
+      </section>
+      <div className="grid">{children}</div>
+      <section className="reading">
+        <h2>What this slice says</h2>
+        <p>{reading}</p>
+      </section>
+      <footer>
+        <a href={github}>View the analysis on GitHub</a>
+        <span>Chitrang · synthetic portfolio data</span>
+      </footer>
     </div>
   )
 }
 
-export function Pills({ items }: { items: { label: string; clear: () => void }[] }) {
-  if (!items.length) return <p className="pills empty">No filters. Click a cell, a bar, or a bin.</p>
+export function Card({ title, hint, wide, children }: { title: string; hint?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="pills">
-      {items.map((item) => (
-        <button key={item.label} type="button" onClick={item.clear}>{item.label} ×</button>
-      ))}
-    </div>
-  )
-}
-
-export function Kpis({ items }: { items: { label: string; value: string; hint: string }[] }) {
-  return (
-    <section className="kpis">
-      {items.map((item) => (
-        <article key={item.label}>
-          <span>{item.label}</span>
-          <b>{item.value}</b>
-          <small>{item.hint}</small>
-        </article>
-      ))}
-    </section>
-  )
-}
-
-export function Panel({ title, hint, children, wide }: { title: string; hint?: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <section className={wide ? 'panel wide' : 'panel'}>
+    <section className={wide ? 'card wide' : 'card'}>
       <header>
         <h2>{title}</h2>
-        {hint && <p>{hint}</p>}
+        {hint ? <p>{hint}</p> : null}
       </header>
       {children}
     </section>
   )
 }
 
-export function Choices({ options, value, onChange }: { options: { id: string; label: string }[]; value: string; onChange: (id: string) => void }) {
+export function Bars({ items, active, onPick }: { items: BarItem[]; active: string; onPick: (id: string) => void }) {
+  const max = Math.max(...items.map((item) => item.value), 1)
   return (
-    <div className="choices">
-      {options.map((option) => (
-        <button key={option.id} type="button" className={value === option.id ? 'on' : ''} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>{option.label}</button>
+    <div className="bars">
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={active === item.id ? 'on' : ''}
+          aria-pressed={active === item.id}
+          onClick={() => onPick(active === item.id ? 'All' : item.id)}
+        >
+          <span className="name">{item.label}</span>
+          <span className="track"><span style={{ width: `${(item.value / max) * 100}%` }} /></span>
+          <span className="hint">{item.hint}</span>
+        </button>
       ))}
     </div>
   )
 }
 
-type Stack = { id: string; label: string; stay: number; leave: number }
-
-export function Stacks({ items, active, onPick, leaveName, stayName }: { items: Stack[]; active: string; onPick: (id: string) => void; leaveName: string; stayName: string }) {
-  const max = Math.max(...items.map((item) => item.stay + item.leave), 1)
+export function Trend({ points, active, onPick }: { points: TrendPoint[]; active: string; onPick: (id: string) => void }) {
+  const max = Math.max(...points.map((point) => point.value), 1)
   return (
-    <div className="meters">
-      <p className="legend"><i className="stay" /> {stayName} <i className="leave" /> {leaveName}</p>
-      {items.map((item) => {
-        const total = item.stay + item.leave
-        const rate = total ? item.leave / total : 0
-        return (
-          <button key={item.id} type="button" className={active === item.id ? 'meter on' : 'meter'} aria-pressed={active === item.id} onClick={() => onPick(active === item.id ? 'All' : item.id)} title={`${item.leave.toLocaleString()} ${leaveName}, ${item.stay.toLocaleString()} ${stayName}`}>
-            <span>{item.label}</span>
-            <span className="mix">
-              <span className="stay" style={{ width: `${(item.stay / max) * 100}%` }} />
-              <span className="leave" style={{ width: `${(item.leave / max) * 100}%` }} />
-            </span>
-            <b>{total ? `${pct(rate)} · ${total.toLocaleString()}` : '—'}</b>
-          </button>
-        )
-      })}
+    <div className="cols">
+      {points.map((point) => (
+        <button
+          key={point.id}
+          type="button"
+          className={active === point.id ? 'on' : ''}
+          aria-pressed={active === point.id}
+          title={point.hint}
+          onClick={() => onPick(active === point.id ? 'All' : point.id)}
+        >
+          <span className="bar" style={{ height: `${Math.max(8, (point.value / max) * 148)}px` }} />
+          <small>{point.label}</small>
+        </button>
+      ))}
     </div>
   )
 }
 
-export function Meters({ items, active, onPick, ceiling }: { items: { id: string; label: string; value: number; text: string }[]; active?: string; onPick?: (id: string) => void; ceiling?: number }) {
-  const cap = ceiling ?? Math.max(...items.map((item) => item.value), 0.001)
+export function Tiles({ items, active, onPick }: { items: Tile[]; active: string; onPick: (id: string) => void }) {
   return (
-    <div className="meters">
-      {items.map((item) => {
-        const className = active === item.id ? 'meter on' : 'meter'
-        const body = (
-          <>
-            <span>{item.label}</span>
-            <span className="mix one"><span className="leave" style={{ width: `${(item.value / cap) * 100}%` }} /></span>
-            <b>{item.text}</b>
-          </>
-        )
-        if (!onPick) return <div key={item.id} className={className}>{body}</div>
-        return (
-          <button key={item.id} type="button" className={className} aria-pressed={active === item.id} onClick={() => onPick(active === item.id ? 'All' : item.id)}>{body}</button>
-        )
-      })}
+    <div className="tiles">
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={active === item.id ? 'on' : ''}
+          aria-pressed={active === item.id}
+          onClick={() => onPick(active === item.id ? 'All' : item.id)}
+        >
+          <b>{item.value}</b>
+          <span>{item.label}</span>
+          <small>{item.hint}</small>
+        </button>
+      ))}
     </div>
   )
 }
@@ -166,70 +182,117 @@ export function Heat({
   colLabels,
   cells,
   active,
-  head,
+  dense,
   onPick,
 }: {
   rowLabels: string[]
   colLabels: string[]
-  cells: { row: string; col: string; text: string; title: string; level: number; count: number }[]
+  cells: HeatCell[]
   active: string
-  head: string
+  dense?: boolean
   onPick: (row: string, col: string) => void
 }) {
   const lookup = new Map(cells.map((cell) => [`${cell.row}|${cell.col}`, cell]))
   return (
     <div className="heat-wrap">
-      <div className="heat" style={{ '--cols': colLabels.length, '--head': head } as CSSProperties}>
+      <div
+        className={dense ? 'heat dense' : 'heat'}
+        style={{
+          gridTemplateColumns: dense
+            ? `92px repeat(${colLabels.length}, minmax(32px, 1fr))`
+            : `132px repeat(${colLabels.length}, minmax(72px, 1fr))`,
+        }}
+      >
         <span />
         {colLabels.map((col) => <span key={col} className="heat-h">{col}</span>)}
-        {rowLabels.flatMap((row) => [
-          <span key={`${row}-h`} className="heat-h row">{row}</span>,
-          ...colLabels.map((col) => {
-            const cell = lookup.get(`${row}|${col}`)
-            const key = `${row}|${col}`
-            const level = cell?.level ?? 0
-            return (
-              <button key={key} type="button" className={active === key ? `cell on${level > 0.62 ? ' hot' : ''}` : `cell${level > 0.62 ? ' hot' : ''}`} style={{ '--a': String(level) } as CSSProperties} title={cell?.title ?? 'No rows'} aria-pressed={active === key} onClick={() => onPick(row, col)}>
-                <b>{cell && cell.count ? cell.text : '—'}</b>
-                <small>{cell?.count.toLocaleString() ?? 0}</small>
-              </button>
-            )
-          }),
-        ])}
+        {rowLabels.map((row) => (
+          <span key={row} className="heat-row">
+            <span className="heat-h row">{row}</span>
+            {colLabels.map((col) => {
+              const cell = lookup.get(`${row}|${col}`)
+              const level = cell?.level ?? 0
+              const key = `${row}|${col}`
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={active === key ? 'cell on' : level > 0.72 ? 'cell hot' : 'cell'}
+                  style={{ '--a': String(level) } as CSSProperties}
+                  title={cell?.title ?? 'No rows'}
+                  aria-pressed={active === key}
+                  onClick={() => onPick(row, col)}
+                >
+                  {cell?.text ?? '—'}
+                </button>
+              )
+            })}
+          </span>
+        ))}
       </div>
     </div>
   )
 }
 
-export type GridRow = { id: string; cells: Record<string, string>; detail: string }
+function asNumber(value: string) {
+  const cleaned = value.replace(/[$,]/g, '')
+  if (!/^-?\d/.test(cleaned)) return null
+  const n = Number(cleaned.replace(/[^0-9.-]/g, ''))
+  return Number.isFinite(n) ? n : null
+}
 
-export function Grid({ columns, rows, picked, onPick, toneKey }: { columns: { key: string; label: string }[]; rows: GridRow[]; picked: string | null; onPick: (id: string) => void; toneKey?: string }) {
-  const [query, setQuery] = useState('')
+export function Grid({
+  columns,
+  rows,
+  toneKey,
+  badValues = ['Yes', 'True'],
+  resetKey,
+}: {
+  columns: Col[]
+  rows: GridRow[]
+  toneKey?: string
+  badValues?: string[]
+  resetKey: string
+}) {
+  const [q, setQ] = useState('')
   const [sortKey, setSortKey] = useState(columns[0]?.key ?? '')
-  const [dir, setDir] = useState<1 | -1>(1)
+  const [dir, setDir] = useState<'asc' | 'desc'>('desc')
   const [page, setPage] = useState(0)
-  const shown = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const matched = q ? rows.filter((row) => Object.values(row.cells).join(' ').toLowerCase().includes(q)) : rows
-    return matched.slice().sort((a, b) => {
-      const left = a.cells[sortKey] ?? ''
-      const right = b.cells[sortKey] ?? ''
-      const ln = Number(left.replace(/[$,]/g, ''))
-      const rn = Number(right.replace(/[$,]/g, ''))
-      if (left !== '' && right !== '' && Number.isFinite(ln) && Number.isFinite(rn)) return (ln - rn) * dir
-      return left.localeCompare(right) * dir
+  const [picked, setPicked] = useState('')
+  const pageSize = 8
+
+  useEffect(() => {
+    setPage(0)
+    setPicked('')
+  }, [resetKey, q, sortKey, dir])
+
+  const view = useMemo(() => {
+    const query = q.trim().toLowerCase()
+    const matched = rows.filter((row) => Object.values(row.cells).some((value) => value.toLowerCase().includes(query)))
+    return [...matched].sort((a, b) => {
+      const av = a.cells[sortKey] ?? ''
+      const bv = b.cells[sortKey] ?? ''
+      const an = asNumber(av)
+      const bn = asNumber(bv)
+      const cmp = an !== null && bn !== null ? an - bn : av.localeCompare(bv)
+      return dir === 'asc' ? cmp : -cmp
     })
-  }, [dir, query, rows, sortKey])
-  const pageCount = Math.max(1, Math.ceil(shown.length / 10))
-  const safePage = Math.min(page, pageCount - 1)
-  const slice = shown.slice(safePage * 10, safePage * 10 + 10)
-  const chosen = rows.find((row) => row.id === picked)
+  }, [dir, q, rows, sortKey])
+
+  const pages = Math.max(1, Math.ceil(view.length / pageSize))
+  const safePage = Math.min(page, pages - 1)
+  const slice = view.slice(safePage * pageSize, safePage * pageSize + pageSize)
+  const open = slice.find((row) => row.id === picked)
+
+  function sortBy(key: string) {
+    if (sortKey === key) setDir(dir === 'asc' ? 'desc' : 'asc')
+    else { setSortKey(key); setDir('desc') }
+  }
 
   return (
     <div>
-      <div className="table-tools">
-        <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(0) }} placeholder="Search these rows" aria-label="Search rows" />
-        <span>{shown.length.toLocaleString()} match{shown.length === 1 ? '' : 'es'}</span>
+      <div className="tools">
+        <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search this slice" aria-label="Search rows" />
+        <span>{view.length.toLocaleString()} rows</span>
       </div>
       <div className="table-wrap">
         <table>
@@ -237,44 +300,37 @@ export function Grid({ columns, rows, picked, onPick, toneKey }: { columns: { ke
             <tr>
               {columns.map((column) => (
                 <th key={column.key}>
-                  <button type="button" onClick={() => { if (sortKey === column.key) setDir(dir === 1 ? -1 : 1); else { setSortKey(column.key); setDir(1) } }}>
-                    {column.label}{sortKey === column.key ? (dir === 1 ? ' ↑' : ' ↓') : ''}
+                  <button type="button" onClick={() => sortBy(column.key)}>
+                    {column.label}{sortKey === column.key ? (dir === 'asc' ? ' ↑' : ' ↓') : ''}
                   </button>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {slice.map((row) => (
-              <tr key={row.id} className={picked === row.id ? 'on' : ''} onClick={() => onPick(picked === row.id ? '' : row.id)}>
-                {columns.map((column) => <td key={column.key} className={column.key === toneKey ? (row.cells[column.key] === 'Yes' ? 'bad' : 'ok') : ''}>{row.cells[column.key]}</td>)}
-              </tr>
-            ))}
-            {!slice.length && <tr><td colSpan={columns.length}>Nothing in this view matches that search.</td></tr>}
+            {slice.map((row) => {
+              const flag = toneKey ? row.cells[toneKey] : ''
+              const bad = badValues.includes(flag)
+              return (
+                <tr key={row.id} className={picked === row.id ? 'on' : bad ? 'bad' : ''} onClick={() => setPicked(picked === row.id ? '' : row.id)}>
+                  {columns.map((column) => <td key={column.key}>{row.cells[column.key]}</td>)}
+                </tr>
+              )
+            })}
+            {slice.length === 0 && (
+              <tr><td colSpan={columns.length}>No rows match. Clear a filter or the search.</td></tr>
+            )}
           </tbody>
         </table>
       </div>
-      <div className="pager">
-        <button type="button" onClick={() => setPage(Math.max(0, safePage - 1))} disabled={safePage === 0}>Previous</button>
-        <span>Page {safePage + 1} of {pageCount}</span>
-        <button type="button" onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))} disabled={safePage >= pageCount - 1}>Next</button>
+      <div className="tools">
+        <span>{safePage + 1} / {pages}</span>
+        <div className="pager">
+          <button type="button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>Previous</button>
+          <button type="button" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)}>Next</button>
+        </div>
       </div>
-      {chosen && <p className="detail">{chosen.detail}</p>}
+      {open && <p className="detail">{open.detail}</p>}
     </div>
   )
-}
-
-export function Reading({ text }: { text: string }) {
-  return <section className="reading"><h2>What this view shows</h2><p>{text}</p></section>
-}
-
-export function bandLabel(edges: number[], index: number, money = false) {
-  const start = edges[index]
-  const end = edges[index + 1]
-  const format = (value: number) => (money ? `$${Math.round(value).toLocaleString('en-US')}` : `${Math.round(value)}`)
-  return `${format(start)}–${format(end)}`
-}
-
-export function topStack(items: Stack[]) {
-  return items.filter((item) => item.stay + item.leave > 0).sort((a, b) => (b.leave / (b.stay + b.leave)) - (a.leave / (a.stay + a.leave)))[0]
 }
